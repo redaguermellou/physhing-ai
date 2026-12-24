@@ -1,0 +1,16 @@
+From: Support Microsoft 365 <security@micros0ft-support.xyz>
+To: etudiant@exemple.fr
+Reply-To: collect@external-drop.xyz
+Return-Path: <bounce@external-drop.xyz>
+Subject: URGENT : Votre compte Microsoft 365 sera suspendu sous 24 heures
+Authentication-Results: mx.exemple.fr; spf=fail; dkim=fail; dmarc=fail
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+
+<html>
+<body>
+<p>Alerte de sécurité critique : une connexion non autorisée a été détectée sur votre compte.</p>
+<p>Veuillez vérifier votre mot de passe et valider votre code MFA immédiatement pour éviter la suspension :</p>
+<p><a href="http://login-microsoft-verify.micros0ft-support.xyz/auth/mfa?token=991">https://login.microsoftonline.com/verify</a></p>
+</body>
+</html>

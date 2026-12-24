@@ -1,0 +1,78 @@
+{
+  "dataset_summary": {
+    "emails_train": 56,
+    "emails_test": 24,
+    "urls_train": 56,
+    "urls_test": 24
+  },
+  "models": {
+    "baseline_tfidf_lr": {
+      "macro_f1": 0.9111,
+      "phishing_recall": 1.0,
+      "fpr": 0.125,
+      "pr_auc": 0.9861
+    },
+    "text_only (distilbert)": {
+      "macro_f1": 0.4,
+      "phishing_recall": 0.0,
+      "fpr": 0.0,
+      "pr_auc": 0.6365
+    },
+    "url_only (xgboost)": {
+      "macro_f1": 0.8286,
+      "phishing_recall": 1.0,
+      "fpr": 0.25,
+      "pr_auc": 0.6494
+    },
+    "phishfusion_multimodal": {
+      "macro_f1": 0.8286,
+      "phishing_recall": 1.0,
+      "fpr": 0.25,
+      "pr_auc": 0.9861
+    }
+  },
+  "url_top_features": {
+    "action_keyword_count": 0.6071,
+    "num_hyphens": 0.3096,
+    "digit_ratio": 0.0833,
+    "url_length": 0.0,
+    "hostname_length": 0.0,
+    "path_length": 0.0,
+    "query_length": 0.0,
+    "num_dots": 0.0
+  },
+  "error_analysis": {
+    "false_positives_count": 4,
+    "false_negatives_count": 0,
+    "examples": [
+      {
+        "id": "legit_0_0",
+        "category": "legitimate",
+        "error_type": "FP",
+        "fusion_prob": 0.5374,
+        "subject": "Votre facture mensuelle #4821"
+      },
+      {
+        "id": "legit_0_1",
+        "category": "legitimate",
+        "error_type": "FP",
+        "fusion_prob": 0.5377,
+        "subject": "Votre facture mensuelle #4821 [Rappel]"
+      },
+      {
+        "id": "legit_0_2",
+        "category": "legitimate",
+        "error_type": "FP",
+        "fusion_prob": 0.5412,
+        "subject": "Votre facture mensuelle #4821 - Notification"
+      },
+      {
+        "id": "legit_0_3",
+        "category": "legitimate",
+        "error_type": "FP",
+        "fusion_prob": 0.5338,
+        "subject": "Votre facture mensuelle #4821 (Ref #104)"
+      }
+    ]
+  }
+}

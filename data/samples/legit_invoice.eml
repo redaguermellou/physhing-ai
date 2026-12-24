@@ -1,0 +1,15 @@
+From: Facturation Acme Cloud <facturation@acme-cloud.com>
+To: etudiant@exemple.fr
+Reply-To: facturation@acme-cloud.com
+Subject: Votre facture mensuelle #4821 est disponible
+Authentication-Results: mx.exemple.fr; spf=pass; dkim=pass; dmarc=pass
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Bonjour,
+
+Votre facture mensuelle #4821 d'un montant de 19,00 EUR est disponible dans votre espace client habituel.
+Vous pouvez la consulter à tout moment : https://billing.acme-cloud.com/invoices/4821
+
+Cordialement,
+L'équipe Facturation Acme Cloud

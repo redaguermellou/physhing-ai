@@ -1,0 +1,12 @@
+.git
+.venv
+venv
+__pycache__
+.pytest_cache
+*.safetensors
+*.pt
+*.pth
+*.bin
+logs/*.jsonl
+data/processed/*.csv
+artifacts/models/*.joblib

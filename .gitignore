@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Large model binaries & checkpoint optimizer states
+*.safetensors
+*.pt
+*.pth
+*.bin
+artifacts/models/*.joblib
+artifacts/models/*.json
+
+# Local logs & temp data
+logs/*.jsonl
+data/processed/*.csv
+.DS_Store

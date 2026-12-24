@@ -1,0 +1,15 @@
+From: Service Sécurité Banque <alerte@banque-securite-online.top>
+To: etudiant@exemple.fr
+Reply-To: verify@secure-card-collect.xyz
+Subject: Action immédiate requise : carte bancaire bloquée
+Authentication-Results: mx.exemple.fr; spf=fail; dmarc=fail
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+
+Bonjour,
+
+Suite à un paiement suspect, votre carte bancaire est temporairement bloquée.
+Confirmez vos identifiants bancaires et votre mot de passe sous 24 heures via ce lien sécurisé :
+http://192.168.10.45/bank/secure-login/verify.php
+
+Service Sécurité

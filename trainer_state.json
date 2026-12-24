@@ -1,0 +1,97 @@
+{
+  "best_global_step": null,
+  "best_metric": null,
+  "best_model_checkpoint": null,
+  "epoch": 3.0,
+  "eval_steps": 500,
+  "global_step": 9,
+  "is_hyper_param_search": false,
+  "is_local_process_zero": true,
+  "is_world_process_zero": true,
+  "log_history": [
+    {
+      "epoch": 0.3333333333333333,
+      "grad_norm": 2.9643046855926514,
+      "learning_rate": 2e-05,
+      "loss": 0.6676157712936401,
+      "step": 1
+    },
+    {
+      "epoch": 0.6666666666666666,
+      "grad_norm": 2.724374294281006,
+      "learning_rate": 1.7777777777777777e-05,
+      "loss": 0.6040915250778198,
+      "step": 2
+    },
+    {
+      "epoch": 1.0,
+      "grad_norm": 4.379022121429443,
+      "learning_rate": 1.555555555555556e-05,
+      "loss": 0.45269346237182617,
+      "step": 3
+    },
+    {
+      "epoch": 1.3333333333333333,
+      "grad_norm": 4.327876091003418,
+      "learning_rate": 1.3333333333333333e-05,
+      "loss": 0.39557158946990967,
+      "step": 4
+    },
+    {
+      "epoch": 1.6666666666666665,
+      "grad_norm": 2.512373685836792,
+      "learning_rate": 1.1111111111111113e-05,
+      "loss": 0.49036699533462524,
+      "step": 5
+    },
+    {
+      "epoch": 2.0,
+      "grad_norm": 2.5037999153137207,
+      "learning_rate": 8.888888888888888e-06,
+      "loss": 0.4402058720588684,
+      "step": 6
+    },
+    {
+      "epoch": 2.3333333333333335,
+      "grad_norm": 3.3663675785064697,
+      "learning_rate": 6.666666666666667e-06,
+      "loss": 0.26215824484825134,
+      "step": 7
+    },
+    {
+      "epoch": 2.6666666666666665,
+      "grad_norm": 2.426633596420288,
+      "learning_rate": 4.444444444444444e-06,
+      "loss": 0.4268556237220764,
+      "step": 8
+    },
+    {
+      "epoch": 3.0,
+      "grad_norm": 2.3438782691955566,
+      "learning_rate": 2.222222222222222e-06,
+      "loss": 0.4143938720226288,
+      "step": 9
+    }
+  ],
+  "logging_steps": 1,
+  "max_steps": 9,
+  "num_input_tokens_seen": 0,
+  "num_train_epochs": 3,
+  "save_steps": 500,
+  "stateful_callbacks": {
+    "TrainerControl": {
+      "args": {
+        "should_epoch_stop": false,
+        "should_evaluate": false,
+        "should_log": false,
+        "should_save": true,
+        "should_training_stop": true
+      },
+      "attributes": {}
+    }
+  },
+  "total_flos": 1192206587904.0,
+  "train_batch_size": 4,
+  "trial_name": null,
+  "trial_params": null
+}
