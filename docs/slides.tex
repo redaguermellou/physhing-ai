@@ -1,0 +1,295 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\usetheme{Madrid}
+\usecolortheme{default}
+
+\definecolor{primaryblue}{HTML}{1E3A8A}
+\definecolor{accentred}{HTML}{DC2626}
+\definecolor{accentgreen}{HTML}{16A34A}
+\definecolor{codebg}{HTML}{F8FAFC}
+
+\setbeamercolor{structure}{fg=primaryblue}
+\setbeamercolor{title}{fg=white,bg=primaryblue}
+\setbeamercolor{frametitle}{fg=white,bg=primaryblue}
+\setbeamercolor{block title}{bg=primaryblue,fg=white}
+\setbeamercolor{block body}{bg=codebg,fg=black}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\title[PhishFusion AI]{PhishFusion AI --- Détection Multimodale \& Explicable de Phishing}
+\subtitle{Module : Intelligence Artificielle pour la Cybersécurité (Projet 03)}
+\author{Reda Guermellou \and mohamed moatassim al samman}
+\institute{Soutenance de Contrôle Continu}
+\date{Décembre 2026}
+
+\begin{document}
+
+% Slide 1 : Titre
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% Slide 2 : Plan
+\begin{frame}{Plan de la présentation}
+    \tableofcontents
+\end{frame}
+
+% ============================================================================
+\section{Introduction}
+% ============================================================================
+
+% Slide 3 : Contexte
+\begin{frame}{1. Introduction \& Contexte}
+    \begin{itemize}
+        \item Le \textbf{phishing} reste le vecteur d'accès initial n°1 des cyberattaques (ingénierie sociale + usurpation de marque + liens obfusqués).
+        \item Les filtres statiques (listes noires, règles simples) sont rapidement contournés par des domaines éphémères et des gabarits dynamiques.
+        \item \textbf{Objectif de PhishFusion AI :}
+        \begin{itemize}
+            \item Analyser un email (\texttt{.eml} ou texte + URL) de manière \textbf{strictement passive} (zéro requête réseau vers les liens).
+            \item Fusionner plusieurs modalités : \textbf{Texte}, \textbf{URL}, \textbf{En-têtes / HTML}.
+            \item Fournir un verdict explicable, des preuves précises et des conseils de vérification.
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+% ============================================================================
+\section{Problématique}
+% ============================================================================
+
+% Slide 4 : Problématique
+\begin{frame}{2. Problématique}
+    \begin{block}{Trois limites majeures des approches mono-modales}
+        \begin{enumerate}
+            \item \textbf{Texte seul insuffisant :} un message court ou neutre peut cacher une URL malveillante ou un \texttt{Reply-To} usurpé.
+            \item \textbf{URL seule aveugle au contexte :} un raccourcisseur d'URL ou un domaine légitime compromis nécessite le contexte sémantique (urgence, demande MFA/mot de passe).
+            \item \textbf{Confusion Spam vs Phishing :} un email promotionnel légitime (\og -40\% \fg{}) ne doit pas être classé comme une attaque de phishing.
+        \end{enumerate}
+    \end{block}
+    \vspace{0.3cm}
+    \textbf{Question :} Comment combiner NLP, analyse structurelle d'URL et cohérence d'en-têtes tout en garantissant l'explicabilité et l'absence de \textit{data leakage} ?
+\end{frame}
+
+% ============================================================================
+\section{Solution proposée}
+% ============================================================================
+
+% Slide 5 : Solution proposée
+\begin{frame}{3. Solution proposée : PhishFusion AI}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Approche multimodale}
+            \begin{itemize}
+                \item \textbf{Parseur \texttt{.eml} / HTML :} extraction de texte, métadonnées et liens sans exécution.
+                \item \textbf{Branche Texte :} Baseline \texttt{TF-IDF + LR} \& \texttt{DistilBERT}.
+                \item \textbf{Branche URL :} \texttt{XGBoost} sur 20 features lexicales/structurelles.
+                \item \textbf{Fusion tardive :} score calibré + seuils gradués (\texttt{LEGITIMATE}, \texttt{SUSPICIOUS}, \texttt{PHISHING}).
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Explicabilité \& Traçabilité}
+            \begin{itemize}
+                \item Signaux précis cités dans la sortie (ex. \texttt{From} $\neq$ \texttt{Reply-To}, ancre HTML trompeuse, IP/Punycode).
+                \item Recommandations d'action adaptées au verdict.
+                \item Journal d'audit immuable (\texttt{logs/audit.jsonl}) et export de rapport Markdown.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% Slide 6 : Données et Anti-Leakage
+\begin{frame}{3. Données \& Prévention du Data Leakage}
+    \begin{itemize}
+        \item \textbf{ISCX-URL2016 (UNB CIC) :} jeu public d'URL bénignes et malveillantes (option \texttt{--iscx-csv}).
+        \item \textbf{Corpus labo étiqueté :} 3 catégories explicites :
+        \begin{itemize}
+            \item \texttt{legitimate} (\texttt{label=0})
+            \item \texttt{spam\_benign} (\texttt{label=0}) --- pour ne pas assimiler spam marketing et phishing
+            \item \texttt{phishing} (\texttt{label=1})
+        \end{itemize}
+        \item \textbf{Partition Train/Test (70\% / 30\%) :} \texttt{GroupShuffleSplit} par domaine/template (\texttt{56} train / \texttt{24} test).
+        \item \textbf{Garantie :} aucun domaine ni template du jeu de test n'est vu à l'entraînement.
+    \end{itemize}
+\end{frame}
+
+% ============================================================================
+\section{Architecture}
+% ============================================================================
+
+% Slide 7 : Architecture globale
+\begin{frame}{4. Architecture du Système}
+    \centering
+    \begin{tikzpicture}[
+        node distance=0.55cm and 0.65cm,
+        box/.style={draw=primaryblue, rounded corners=3pt, fill=codebg, align=center, minimum height=0.8cm, minimum width=2.05cm, font=\scriptsize},
+        arrow/.style={-{Stealth[length=2mm]}, thick, draw=primaryblue}
+    ]
+        \node[box] (in) {Entrée\\(\texttt{.eml} / Texte+URL)};
+        \node[box, right=of in] (parse) {Parseur Statique\\(\texttt{email}, \texttt{bs4})};
+        \node[box, above right=0.45cm and 0.65cm of parse] (txt) {Branche Texte\\(\texttt{DistilBERT}/\texttt{TF-IDF})};
+        \node[box, right=0.65cm of parse] (url) {Branche URL\\(\texttt{tldextract}+\texttt{XGBoost})};
+        \node[box, below right=0.45cm and 0.65cm of parse] (hdr) {Cohérence En-têtes\\(\texttt{SPF}/\texttt{Reply-To}/HTML)};
+        \node[box, right=0.65cm of url] (fus) {Fusion Tardive\\\& Explication};
+        \node[box, below=0.65cm of fus] (log) {Audit JSONL\\+ API / UI};
+
+        \draw[arrow] (in) -- (parse);
+        \draw[arrow] (parse) |- (txt);
+        \draw[arrow] (parse) -- (url);
+        \draw[arrow] (parse) |- (hdr);
+        \draw[arrow] (txt) -| ([xshift=-3mm]fus.north);
+        \draw[arrow] (url) -- (fus);
+        \draw[arrow] (hdr) -| ([xshift=-3mm]fus.south);
+        \draw[arrow] (fus) -- (log);
+    \end{tikzpicture}
+\end{frame}
+
+% Slide 8 : Détail extraction passive
+\begin{frame}{4. Extraction Passive (Parseur \& Features URL)}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Parseur Email (\texttt{email\_parser.py})}
+            \begin{itemize}
+                \item Extraction MIME (\texttt{text/plain}, \texttt{text/html}).
+                \item Vérification \texttt{From} vs \texttt{Reply-To} / \texttt{Return-Path}.
+                \item Lecture \texttt{Authentication-Results} (SPF/DKIM/DMARC).
+                \item Détection lien HTML affiché $\neq$ \texttt{href}.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{20 Features URL (\texttt{url\_features.py})}
+            \begin{itemize}
+                \item Longueurs (URL, hôte, chemin, query), ratio de chiffres, entropie.
+                \item Drapeaux : IPv4 directe, HTTP sans TLS, Punycode (\texttt{xn--}), \texttt{@}, TLD suspect, raccourcisseur.
+                \item Mots-clés marque + action (\texttt{login}, \texttt{verify}, \texttt{mfa}).
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ============================================================================
+\section{Réalisation et configuration}
+% ============================================================================
+
+% Slide 9 : Réalisation et Stack
+\begin{frame}{5. Réalisation Technique \& Configuration}
+    \begin{itemize}
+        \item \textbf{Stack Python 3.11+ :} \texttt{scikit-learn}, \texttt{Transformers}, \texttt{XGBoost}, \texttt{BeautifulSoup4}, \texttt{tldextract}.
+        \item \textbf{Formule de fusion :}
+        \[
+            S_{\text{fusion}} = 0.45\,S_{\text{texte}} + 0.40\,S_{\text{url}} + 0.15\,S_{\text{en-têtes}} \quad (+0.08 \text{ si convergence } \ge 0.65)
+        \]
+        \item \textbf{API REST FastAPI (\texttt{api.py}) :} \texttt{/health}, \texttt{/analyze/text}, \texttt{/analyze/eml} (max 5 Mo), \texttt{/report}, \texttt{/audit/logs}.
+        \item \textbf{Interface SOC Streamlit (\texttt{ui.py}) :} 3 onglets (\textit{Analyzer}, \textit{Evaluation \& Ablation}, \textit{Audit Log}).
+        \item \textbf{Qualité \& Déploiement :} \texttt{Dockerfile}, \texttt{pyproject.toml}, CI GitHub Actions et \textbf{10/10 tests \texttt{pytest} réussis}.
+    \end{itemize}
+\end{frame}
+
+% ============================================================================
+\section{Résultats}
+% ============================================================================
+
+% Slide 10 : Résultats & Ablation
+\begin{frame}{6. Résultats Expérimentaux \& Étude d'Ablation}
+    \begin{table}
+    \centering
+    \small
+    \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Modèle (jeu de test séparé)} & \textbf{Macro-F1} & \textbf{Recall Phishing} & \textbf{FPR} & \textbf{PR-AUC} \\
+    \midrule
+    Baseline (\texttt{TF-IDF + LR}) & \textbf{0.9111} & \textbf{1.0000} & 0.1250 & \textbf{0.9861} \\
+    Texte seul (\texttt{DistilBERT} ckpt-9) & 0.4000 & 0.0000 & \textbf{0.0000} & 0.6365 \\
+    URL seule (\texttt{XGBoost}) & 0.8286 & \textbf{1.0000} & 0.2500 & 0.6494 \\
+    \textbf{PhishFusion Multimodal} & 0.8286 & \textbf{1.0000} & 0.2500 & \textbf{0.9861} \\
+    \bottomrule
+    \end{tabular}
+    \end{table}
+    \vspace{0.2cm}
+    \begin{itemize}
+        \item \textbf{Variables URL majeures (\texttt{XGBoost}) :} \texttt{action\_keyword\_count} (0.607), \texttt{num\_hyphens} (0.310), \texttt{digit\_ratio} (0.083).
+        \item La fusion \textbf{égale} la meilleure \textbf{PR-AUC (0.9861)} tout en conservant un \textbf{Recall de 100\%}, mais dégrade le \textbf{FPR} (0.2500 vs 0.1250 pour la baseline).
+    \end{itemize}
+\end{frame}
+
+% Slide 11 : Analyse des erreurs
+\begin{frame}{6. Analyse des Erreurs (Jeu de Test)}
+    \begin{itemize}
+        \item \textbf{Faux Négatifs (FN) :} \textbf{0} --- aucun email de phishing manqué au seuil $0.50$.
+        \item \textbf{Faux Positifs (FP) :} \textbf{4} --- tous issus du même template légitime (\texttt{legit\_0\_0..3} : \textit{« Votre facture mensuelle \#4821 »}), avec une probabilité fusionnée de \textbf{0.5338 à 0.5412}.
+        \item \textbf{Cause identifiée :} le mot-clé \og facture \fg{} combiné à une URL comportant chiffres et tiret (\texttt{acme-cloud.com/invoices/4821}) place ces cas dans la zone intermédiaire \texttt{SUSPICIOUS} ($[0.40, 0.65[$) plutôt qu'en \texttt{PHISHING} ($\ge 0.65$).
+    \end{itemize}
+\end{frame}
+
+% ============================================================================
+\section{Limitations}
+% ============================================================================
+
+% Slide 12 : Limitations
+\begin{frame}{7. Limitations \& Perspectives}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Limitations actuelles}
+            \begin{itemize}
+                \item Taille modeste du corpus labo (80 emails / 80 URL).
+                \item Checkpoint \texttt{DistilBERT} sous-entraîné (9 étapes seulement).
+                \item QR codes en images et pièces jointes PDF/Office non analysés.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Améliorations futures}
+            \begin{itemize}
+                \item Fine-tuning complet de \texttt{DistilBERT} sur un corpus public élargi + ISCX-URL2016 complet.
+                \item Intégration d'un module OCR pour l'extraction d'URL dans les QR codes.
+                \item Calibration dynamique des poids de fusion sur validation croisée.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ============================================================================
+\section{Conclusion}
+% ============================================================================
+
+% Slide 13 : Conclusion
+\begin{frame}{8. Conclusion}
+    \begin{itemize}
+        \item \textbf{Application complète et reproductible :} code versionné sur GitHub, \texttt{Dockerfile}, CI et 10 tests automatisés.
+        \item \textbf{Sécurité by-design :} analyse statique sans jamais visiter les URL suspectes.
+        \item \textbf{Évaluation rigoureuse :} partition par groupe anti-leakage, comparaison honnête Baseline vs Ablation, analyse des faux positifs.
+        \item \textbf{Explicabilité :} chaque verdict s'appuie sur des preuves concrètes, traçables dans \texttt{logs/audit.jsonl}.
+    \end{itemize}
+\end{frame}
+
+% ============================================================================
+\section{Démonstration (7 minutes)}
+% ============================================================================
+
+% Slide 14 : Scénario de démo
+\begin{frame}{9. Démonstration en Direct (7 minutes)}
+    \begin{enumerate}
+        \item \textbf{Présentation de la console SOC Streamlit} (3 onglets : \textit{Analyzer}, \textit{Evaluation}, \textit{Audit Log}).
+        \item \textbf{Cas 1 --- Email légitime (\texttt{legit\_invoice.eml}) :} verdict \texttt{LEGITIMATE}, cohérence en-têtes/URL.
+        \item \textbf{Cas 2 --- Spam commercial non-phishing (\texttt{spam\_promo\_non\_phishing.eml}) :} distinction spam marketing vs phishing.
+        \item \textbf{Cas 3 --- Entrée nouvelle non vue à l'entraînement :} email de phishing inédit (saisie texte + URL suspecte) $\rightarrow$ verdict \texttt{PHISHING}, score, signaux précis et conseils.
+        \item \textbf{Traçabilité :} export du rapport Markdown et vérification immédiate dans \texttt{logs/audit.jsonl}.
+    \end{enumerate}
+\end{frame}
+
+% Slide 15 : Fin
+\begin{frame}
+    \centering
+    {\Huge \textbf{Merci pour votre attention}}\\[0.8cm]
+    {\large Dépôt GitHub : \url{https://github.com/redaguermellou/physhing-ai}}\\[0.4cm]
+    {\normalsize Questions du jury}
+\end{frame}
+
+\end{document}

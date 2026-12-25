@@ -1,0 +1,346 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\geometry{margin=2.2cm}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, fit}
+\usepackage{fancyhdr}
+
+\definecolor{primaryblue}{HTML}{1E3A8A}
+\definecolor{accentred}{HTML}{DC2626}
+\definecolor{accentgreen}{HTML}{16A34A}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{bordergray}{HTML}{CBD5E1}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryblue,
+    urlcolor=primaryblue,
+    citecolor=primaryblue,
+    pdftitle={PhishFusion AI - Rapport Final},
+    pdfauthor={Binome Etudiant}
+}
+
+\lstset{
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{bordergray},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    columns=flexible,
+    keepspaces=true
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{PhishFusion AI --- Projet 03}
+\rhead{IA pour la Cybersécurité}
+\cfoot{\thepage}
+
+\begin{document}
+
+% ============================================================================
+% PAGE DE GARDE
+% ============================================================================
+\begin{titlepage}
+    \centering
+    \vspace*{1.5cm}
+    {\large \textsc{Module : Intelligence Artificielle pour la Cybersécurité}\par}
+    \vspace{0.6cm}
+    {\Large \textbf{Projet 03 --- PhishFusion AI}\par}
+    \vspace{1.2cm}
+    \rule{\linewidth}{0.5mm}\\[0.5cm]
+    {\huge \bfseries Analyseur Multimodal et Explicable d'Emails et d'URL pour la Détection de Phishing\par}
+    \rule{\linewidth}{0.5mm}\\[1.5cm]
+
+    \begin{minipage}{0.45\textwidth}
+        \begin{flushleft}
+            \textbf{Réalisé par (Binôme) :}\\
+            Reda Guermellou\\
+            {[Nom Prénom Coéquipier]}
+        \end{flushleft}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.45\textwidth}
+        \begin{flushright}
+            \textbf{Dépôt Git :}\\
+            \url{https://github.com/redaguermellou/physhing-ai}\\[0.3cm]
+            \textbf{Soutenance :}\\
+            Semaine du 21 décembre 2026
+        \end{flushright}
+    \end{minipage}
+
+    \vfill
+    {\large Rapport expérimental final --- Décembre 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ============================================================================
+% 1. INTRODUCTION
+% ============================================================================
+\section{Introduction}
+
+L'hameçonnage (\textit{phishing}) demeure l'un des vecteurs d'accès initial les plus exploités lors des cyberattaques ciblant aussi bien les particuliers que les organisations. En combinant ingénierie sociale, usurpation d'identité de marque et liens malveillants obfusqués, les campagnes modernes parviennent régulièrement à contourner les défenses périmétriques traditionnelles fondées uniquement sur des listes noires statiques ou des règles heuristiques rigides.
+
+Dans le cadre du module \textbf{Intelligence Artificielle pour la Cybersécurité} (Projet 03), nous avons conçu et développé \textbf{PhishFusion AI}, une application de cybersécurité fonctionnelle, testable et reproductible, dédiée à l'analyse explicable des courriels suspects. L'objectif central du système est de fusionner plusieurs sources de signaux complémentaires --- contenu textuel de l'email, structure lexicale des URL extraites et cohérence des en-têtes/balises HTML --- afin de produire un verdict argumenté, un score de risque calibré et des recommandations concrètes de vérification pour l'utilisateur final ou l'analyste SOC.
+
+Conformément aux exigences de sécurité du cahier des charges, PhishFusion AI repose sur une contrainte stricte d'\textbf{analyse passive} : aucune URL extraite d'un message n'est jamais visitée, résolue par requête DNS active ou téléchargée à l'exécution. Toutes les données utilisées proviennent exclusivement de jeux de données publics autorisés ou de scénarios fictifs de laboratoire, sans aucun test ni scan sur des cibles tierces.
+
+% ============================================================================
+% 2. PROBLEMATIQUE ET POSITIONNEMENT
+% ============================================================================
+\section{Problématique et Positionnement}
+
+La détection automatisée du phishing par apprentissage automatique se heurte à trois difficultés majeures que les approches mono-modales peinent à résoudre isolément :
+
+\begin{enumerate}
+    \item \textbf{Contournement des modèles purement textuels :} Un attaquant peut rédiger un corps de message neutre, court ou grammaticalement irréprochable, tout en dissimulant l'intention malveillante dans une URL usurpant une marque ou dans une incohérence entre l'adresse d'expédition (\texttt{From}) et l'adresse de réponse (\texttt{Reply-To}).
+    \item \textbf{Limites des modèles purement orientés URL :} À l'inverse, l'usage d'URL raccourcies légitimes ou d'infrastructures compromises rend l'analyse lexicale seule insuffisante si le contexte sémantique d'urgence ou de demande d'identifiants (codes MFA, mots de passe, coordonnées bancaires) n'est pas pris en compte.
+    \item \textbf{Confusion fréquente entre spam commercial et phishing :} De nombreux classificateurs assimilent à tort le courrier indésirable promotionnel (\textit{spam}) à du phishing. Or, un message marketing légitime comportant des expressions promotionnelles (\og -40\% \fg{}, \og offre spéciale \fg{}) ne vise pas au vol d'identifiants et ne doit pas déclencher d'alerte critique de sécurité (faux positif).
+\end{enumerate}
+
+Pour répondre à ces enjeux, notre approche repose sur une \textbf{fusion tardive multimodale} accompagnée d'une couche d'explicabilité déterministe citant les preuves exactes observées dans le message (termes corrélés, anomalies d'en-têtes, lien HTML trompeur, attributs structurels des URL).
+
+% ============================================================================
+% 3. DONNEES ET PREVENTION DU DATA LEAKAGE
+% ============================================================================
+\section{Données, Schéma et Prévention du Data Leakage}
+
+\subsection{Sources et conditions d'utilisation}
+Le système s'appuie sur deux familles de données complémentaires :
+\begin{itemize}
+    \item \textbf{ISCX-URL2016 (UNB Canadian Institute for Cybersecurity) :} Jeu de données académique public (\url{https://www.unb.ca/cic/datasets/url-2016.html}) fournissant des URL bénignes et malveillantes pour l'entraînement et l'évaluation de la branche URL sous licence de recherche/enseignement. Le script \texttt{scripts/prepare\_data.py} intègre une option \texttt{--iscx-csv} permettant d'ingérer directement un export CSV ISCX-URL2016.
+    \item \textbf{Corpus d'emails de laboratoire :} Jeu de données synthétique explicitement étiqueté généré par \texttt{scripts/prepare\_data.py} et complété par des fichiers \texttt{.eml} réalistes dans \texttt{data/samples/}. Il distingue explicitement trois catégories : \texttt{legitimate} (\texttt{label=0}), \texttt{spam\_benign} (\texttt{label=0}) et \texttt{phishing} (\texttt{label=1}).
+\end{itemize}
+
+\subsection{Schéma des données}
+Les jeux générés dans \texttt{data/processed/} respectent le schéma strict présenté dans le Tableau~\ref{tab:schema}.
+
+\begin{table}[h!]
+\centering
+\caption{Schéma des colonnes du corpus d'emails (\texttt{emails\_train.csv} / \texttt{emails\_test.csv}).}
+\label{tab:schema}
+\begin{tabularx}{\textwidth}{llX}
+\toprule
+\textbf{Colonne} & \textbf{Type} & \textbf{Description} \\
+\midrule
+\texttt{id} & \texttt{str} & Identifiant unique de l'échantillon \\
+\texttt{sender} & \texttt{str} & Adresse d'expéditeur (\texttt{From}) \\
+\texttt{reply\_to} & \texttt{str} & Adresse de réponse (\texttt{Reply-To}) \\
+\texttt{subject} & \texttt{str} & Objet du courriel \\
+\texttt{body} & \texttt{str} & Corps textuel du message \\
+\texttt{url} & \texttt{str} & URL associée au message \\
+\texttt{category} & \texttt{str} & Catégorie explicite (\texttt{legitimate}, \texttt{spam\_benign}, \texttt{phishing}) \\
+\texttt{label} & \texttt{int} & Étiquette binaire cible (\texttt{0} = non-phishing, \texttt{1} = phishing) \\
+\texttt{group} & \texttt{str} & Clé de regroupement par domaine/template pour le split \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Partition Train/Test sans fuite de données (\textit{Data Leakage})}
+Un découpage aléatoire naïf (\texttt{train\_test\_split}) répartirait des variantes d'un même domaine ou modèle de courriel à la fois dans l'ensemble d'entraînement et dans l'ensemble de test, surestimant artificiellement les performances. Pour garantir une évaluation honnête, nous utilisons un découpage par groupe via \texttt{GroupShuffleSplit(test\_size=0.30, random\_state=42)} sur la colonne \texttt{group}. Ainsi, les domaines évalués sur le jeu de test (24 emails et 24 URL, dont 8 positifs phishing) sont strictement disjoints de ceux vus à l'entraînement (56 emails et 56 URL, dont 24 positifs).
+
+% ============================================================================
+% 4. ARCHITECTURE DU SYSTEME
+% ============================================================================
+\section{Architecture du Système PhishFusion AI}
+
+\subsection{Vue d'ensemble du pipeline}
+La Figure~\ref{fig:arch} illustre le flux complet de traitement, de l'ingestion d'un email brut jusqu'à la journalisation d'audit et la restitution explicable.
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm and 1.1cm,
+    box/.style={draw=primaryblue, rounded corners=3pt, fill=codebg, align=center, minimum height=0.95cm, minimum width=2.8cm, font=\small},
+    arrow/.style={-{Stealth[length=2.5mm]}, thick, draw=primaryblue}
+]
+    \node[box] (input) {Entrée\\(.eml ou Texte + URL)};
+    \node[box, right=of input] (parser) {Parseur Statique\\(\texttt{email}, \texttt{BeautifulSoup})};
+    
+    \node[box, above right=0.6cm and 1.2cm of parser] (text) {Branche Texte\\(\texttt{DistilBERT} / \texttt{TF-IDF+LR})};
+    \node[box, right=1.2cm of parser] (url) {Branche URL\\(\texttt{tldextract} + \texttt{XGBoost})};
+    \node[box, below right=0.6cm and 1.2cm of parser] (hdr) {Cohérence En-têtes\\(\texttt{From}/\texttt{Reply-To}/HTML)};
+
+    \node[box, right=1.3cm of url] (fusion) {Moteur de Fusion\\\& Explicabilité};
+    \node[box, below=0.9cm of fusion] (audit) {Journal d'Audit\\(\texttt{logs/audit.jsonl})};
+
+    \draw[arrow] (input) -- (parser);
+    \draw[arrow] (parser) |- (text);
+    \draw[arrow] (parser) -- (url);
+    \draw[arrow] (parser) |- (hdr);
+    \draw[arrow] (text) -| (fusion);
+    \draw[arrow] (url) -- (fusion);
+    \draw[arrow] (hdr) -| (fusion);
+    \draw[arrow] (fusion) -- (audit);
+\end{tikzpicture}
+\caption{Architecture modulaire de PhishFusion AI.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Parseur d'emails et contrôles de cohérence}
+Le module \texttt{src/phishfusion/email\_parser.py} traite indifféremment les fichiers \texttt{.eml} MIME multipart (\texttt{text/plain} et \texttt{text/html}) et les saisies texte + URL. À l'aide de \texttt{BeautifulSoup} et d'une instance hors-ligne de \texttt{tldextract} (\texttt{suffix\_list\_urls=()}), il extrait :
+\begin{itemize}
+    \item Les domaines enregistrés de \texttt{From}, \texttt{Reply-To} et \texttt{Return-Path} pour détecter les divergences d'identité.
+    \item Les échecs d'authentification dans \texttt{Authentication-Results} (\texttt{spf=fail}, \texttt{dkim=fail}, \texttt{dmarc=fail}).
+    \item Les discordances d'ancres HTML (\texttt{<a href="...">}) lorsque le texte affiché évoque un domaine légitime différent du domaine réel de destination.
+\end{itemize}
+
+\subsection{Extraction passive de caractéristiques URL}
+Le module \texttt{src/phishfusion/url\_features.py} calcule un vecteur de \textbf{20 caractéristiques lexicales et structurelles} inspirées d'ISCX-URL2016 : longueurs (URL, nom d'hôte, chemin, requête), compteurs de ponctuation (points, tirets, underscores, slashs, \texttt{@}), ratio de chiffres, présence d'adresse IPv4 directe, encodage Punycode (\texttt{xn--}), protocole HTTPS, TLD à risque, raccourcisseur d'URL, profondeur de sous-domaines, entropie de Shannon du nom d'hôte, et présence conjointe de mots-clés de marques et d'actions sensibles (\texttt{login}, \texttt{verify}, \texttt{mfa}, etc.).
+
+\subsection{Modèles IA et Fusion tardive}
+Quatre briques sont implémentées et comparées :
+\begin{enumerate}
+    \item \textbf{Baseline (\texttt{baseline.py}) :} Vectorisation \texttt{TfidfVectorizer} (1--2 grammes, 5\,000 features) suivie d'une \texttt{LogisticRegression} équilibrée (\texttt{class\_weight="balanced"}).
+    \item \textbf{Branche Texte (\texttt{text\_model.py}) :} Charge le checkpoint local \texttt{DistilBertForSequenceClassification} (\texttt{config.json} + \texttt{model.safetensors}) et bascule proprement sur le modèle \texttt{TF-IDF+LR} en cas d'indisponibilité du tokenizer.
+    \item \textbf{Branche URL (\texttt{url\_model.py}) :} Classificateur \texttt{XGBClassifier} (120 arbres, profondeur max 4, taux d'apprentissage 0,08) évaluant chaque URL extraite et retenant le score maximal par email.
+    \item \textbf{Fusion et Explicabilité (\texttt{fusion.py}) :} Combinaison pondérée des probabilités :
+    \[
+        S_{\text{fusion}} = 0.45\,S_{\text{texte}} + 0.40\,S_{\text{url}} + 0.15\,S_{\text{en-têtes}}
+    \]
+    avec renormalisation automatique lorsque l'email ne contient aucune URL, et bonus de convergence ($+0.08$, borné à $1.0$) si $S_{\text{texte}} \ge 0.65$ et $S_{\text{url}} \ge 0.65$. Les seuils de décision classent le message en \texttt{LEGITIMATE} ($<0.40$), \texttt{SUSPICIOUS} ($[0.40, 0.65[$) ou \texttt{PHISHING} ($\ge 0.65$).
+\end{enumerate}
+
+% ============================================================================
+% 5. REALISATION TECHNIQUE ET PRODUIT
+% ============================================================================
+\section{Réalisation Technique, Produit et Traçabilité}
+
+\subsection{API REST FastAPI et Interface SOC Streamlit}
+Le produit expose deux interfaces complémentaires :
+\begin{itemize}
+    \item \textbf{API REST FastAPI (\texttt{src/phishfusion/api.py}) :} Fournit les endpoints \texttt{GET /health}, \texttt{POST /analyze/text}, \texttt{POST /analyze/eml} (avec limite de taille à 5~Mo), \texttt{POST /report} (export Markdown) et \texttt{GET /audit/logs}.
+    \item \textbf{Console Streamlit (\texttt{src/phishfusion/ui.py}) :} Interface analytique à trois onglets (\textit{Analyzer}, \textit{Evaluation \& Ablation}, \textit{Audit Log}) affichant le verdict codé par couleur, la décomposition des scores par modalité, les signaux précis extraits, le tableau des URL analysées et le bouton d'export de rapport.
+\end{itemize}
+
+\subsection{Journalisation d'audit et reproductibilité}
+Chaque analyse est enregistrée de manière immuable en fin de fichier dans \texttt{logs/audit.jsonl} (\texttt{src/phishfusion/audit.py}) avec horodatage UTC, empreinte SHA-256 tronquée de l'entrée, verdict, scores par branche, principaux signaux et latence en millisecondes. Le dépôt intègre également un \texttt{Dockerfile}, un fichier \texttt{pyproject.toml}, un pipeline d'intégration continue GitHub Actions (\texttt{.github/workflows/ci.yml}) et une suite de 10 tests unitaires et d'intégration (\texttt{pytest -v}, 10/10 réussis).
+
+% ============================================================================
+% 6. EVALUATION ET ETUDE D'ABLATION
+% ============================================================================
+\section{Protocole Expérimental et Résultats}
+
+L'évaluation a été exécutée sur le jeu de test disjoint (24 emails, 24 URL) généré par \texttt{scripts/prepare\_data.py} via \texttt{scripts/train\_and\_eval.py}. Les quatre métriques imposées --- \textbf{Macro-F1}, \textbf{Recall phishing}, \textbf{FPR} (taux de faux positifs) et \textbf{PR-AUC} --- sont synthétisées dans le Tableau~\ref{tab:results}.
+
+\begin{table}[h!]
+\centering
+\caption{Comparaison Baseline vs Ablation (Texte seul / URL seule / Fusion) sur le jeu de test séparé.}
+\label{tab:results}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Approche évaluée} & \textbf{Macro-F1} & \textbf{Recall (Phishing)} & \textbf{FPR} & \textbf{PR-AUC} \\
+\midrule
+Baseline (\texttt{TF-IDF + LR}) & \textbf{0.9111} & \textbf{1.0000} & 0.1250 & \textbf{0.9861} \\
+Texte seul (\texttt{DistilBERT} checkpoint-9) & 0.4000 & 0.0000 & \textbf{0.0000} & 0.6365 \\
+URL seule (\texttt{XGBoost}) & 0.8286 & \textbf{1.0000} & 0.2500 & 0.6494 \\
+\textbf{PhishFusion Multimodal} & 0.8286 & \textbf{1.0000} & 0.2500 & \textbf{0.9861} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Interprétation des résultats d'ablation}
+\begin{itemize}
+    \item La \textbf{baseline \texttt{TF-IDF + Régression Logistique}} obtient d'excellents résultats sur ce corpus (\texttt{Macro-F1 = 0.9111}, \texttt{PR-AUC = 0.9861}, \texttt{Recall = 1.00}), confirmant l'efficacité des n-grammes lexicaux sur les formulations typiques d'urgence et de fraude.
+    \item Le \textbf{checkpoint \texttt{DistilBERT}} présent à la racine (\texttt{global\_step = 9}, 3 époques sur un très petit lot initial) sous-apprend fortement sur ce jeu de test (\texttt{Recall = 0.00}, bien que le classement relatif atteigne \texttt{PR-AUC = 0.6365}).
+    \item La branche \textbf{URL \texttt{XGBoost}} atteint un rappel maximal (\texttt{1.00}) mais génère davantage de faux positifs (\texttt{FPR = 0.25}) lorsque l'URL seule est examinée hors contexte. Les trois variables les plus discriminantes d'après \texttt{feature\_importances\_} sont \texttt{action\_keyword\_count} ($0.6071$), \texttt{num\_hyphens} ($0.3096$) et \texttt{digit\_ratio} ($0.0833$).
+    \item La \textbf{fusion multimodale} conserve un rappel parfait (\texttt{1.00}) et retrouve la meilleure \textbf{PR-AUC (\texttt{0.9861})}, démontrant une excellente capacité de classement dès lors que les scores texte, URL et en-têtes sont combinés.
+\end{itemize}
+
+% ============================================================================
+% 7. ANALYSE DES ERREURS ET LIMITES
+% ============================================================================
+\section{Analyse des Erreurs et Limites}
+
+\subsection{Analyse des faux positifs et faux négatifs}
+Au seuil de décision $0.50$, la fusion multimodale ne produit \textbf{aucun faux négatif} ($\text{FN} = 0$) et génère \textbf{4 faux positifs} ($\text{FP} = 4$), correspondant tous aux quatre variantes d'un même groupe légitime (\texttt{legit\_0\_0} à \texttt{legit\_0\_3}, objet : \textit{« Votre facture mensuelle \#4821 »}, probabilité fusionnée comprise entre $0.5338$ et $0.5412$).
+
+L'inspection de ces quatre cas montre que le terme \og facture \fg{} ainsi que la structure de l'URL (\texttt{https://billing.acme-cloud.com/invoices/4821}, contenant des chiffres et un tiret dans le domaine) ont élevé le score URL et poussé le score fusionné juste au-dessus de $0.50$ (zone \texttt{SUSPICIOUS}). Ce constat illustre directement l'intérêt d'un seuil gradué (\texttt{SUSPICIOUS} entre $0.40$ et $0.65$) plutôt qu'une coupure binaire brutale.
+
+\subsection{Limites identifiées}
+\begin{enumerate}
+    \item \textbf{Taille et représentativité du corpus de laboratoire :} L'évaluation quantitative repose sur un corpus contrôlé de 80 emails et 80 URL ; l'intégration d'un volume plus large d'ISCX-URL2016 et de corpus publics d'emails est nécessaire pour valider la généralisation à grande échelle.
+    \item \textbf{Sous-entraînement du checkpoint \texttt{DistilBERT} :} Le modèle \texttt{DistilBERT} n'ayant été entraîné que sur 9 étapes (\texttt{trainer\_state.json}), sa branche texte mérite un ré-entraînement complet sur un jeu d'entraînement élargi.
+    \item \textbf{Vecteurs hors périmètre :} Les attaques par QR codes intégrés dans des images, pièces jointes PDF/Office malveillantes ou redirections dynamiques JavaScript ne sont pas analysées dans cette version purement statique.
+\end{enumerate}
+
+% ============================================================================
+% 8. CONCLUSION ET REPARTITION DES CONTRIBUTIONS
+% ============================================================================
+\section{Conclusion et Répartition des Contributions}
+
+PhishFusion AI répond à l'ensemble des objectifs du projet : le système analyse de façon passive les fichiers \texttt{.eml} et les saisies texte/URL, combine trois signaux hétérogènes, explique ses décisions en citant des preuves concrètes et trace chaque verdict dans un journal d'audit. Les tests automatisés (\texttt{10 passed}) et l'étude d'ablation confirment la pertinence d'une architecture modulaire transparente plutôt qu'une boîte noire non vérifiée.
+
+\begin{table}[h!]
+\centering
+\caption{Répartition des contributions au sein du binôme.}
+\label{tab:contrib}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Membre du binôme} & \textbf{Contributions principales} \\
+\midrule
+Reda Guermellou & Architecture logicielle, parseur \texttt{.eml} / \texttt{BeautifulSoup}, extraction des 20 features URL (\texttt{tldextract}), modèle URL \texttt{XGBoost}, API \texttt{FastAPI}, interface \texttt{Streamlit}, CI/CD \& Docker. \\
+{[Coéquipier]} & Préparation des données et split anti-leakage, baseline \texttt{TF-IDF+LR}, expérimentation \texttt{DistilBERT}, métriques d'ablation, analyse des erreurs, rédaction du rapport et support de soutenance. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+% ANNEXES
+% ============================================================================
+\newpage
+\appendix
+\section{Commandes de reproduction et de démonstration}
+\begin{lstlisting}[language=bash]
+# Installation des dependances
+pip install -r requirements.txt
+
+# Preparation des donnees et evaluation comparative
+python scripts/prepare_data.py
+python scripts/train_and_eval.py
+
+# Execution des tests unitaires et d'integration
+pytest -v
+
+# Lancement de l'interface Streamlit (demonstration)
+streamlit run src/phishfusion/ui.py
+
+# Lancement de l'API FastAPI
+uvicorn phishfusion.api:app --host 127.0.0.1 --port 8000
+\end{lstlisting}
+
+\section{Exemple d'entrée du journal d'audit (\texttt{logs/audit.jsonl})}
+\begin{lstlisting}
+{
+  "timestamp": "2026-12-24T09:05:12.104321+00:00",
+  "source_type": "eml_sample",
+  "input_hash": "8f3c21a94b0e7d12",
+  "verdict": "PHISHING",
+  "risk_score": 87.4,
+  "text_score": 0.8912,
+  "url_score": 0.9410,
+  "header_score": 0.8000,
+  "text_backend": "distilbert",
+  "url_count": 1,
+  "signals_count": 5,
+  "latency_ms": 42.18
+}
+\end{lstlisting}
+
+\end{document}
