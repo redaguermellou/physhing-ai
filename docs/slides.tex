@@ -175,15 +175,21 @@
     \end{columns}
 \end{frame}
 
-% Slide 9 : Justification du choix des modèles
-\begin{frame}{4. Choix des Modèles : Pourquoi ces approches ?}
-    \small
-    \begin{itemize}
-        \item \textbf{Baseline (\texttt{TF-IDF + Régression Logistique}) :} rapide, interprétable (poids des termes) et produit des probabilités calibrées pour la fusion --- contrairement à Naive Bayes (probabilités extrêmes) ou SVM (calibration requise).
-        \item \textbf{Texte (\texttt{DistilBERT}) :} capture le contexte sémantique tout en restant 40\% plus léger et 60\% plus rapide que \texttt{BERT-base} --- évite les gros LLM coûteux et hors périmètre.
-        \item \textbf{URL (\texttt{XGBoost}) :} état de l'art sur données tabulaires (20 features), capte les interactions non linéaires (\textit{marque + action + TLD}) avec \texttt{feature\_importances\_} --- supérieur à une RL linéaire et plus sobre/explicable qu'un CNN caractère.
-        \item \textbf{Fusion tardive :} sépare deux modalités distinctes, permet l'étude d'ablation et gère proprement les emails sans URL.
-    \end{itemize}
+% Slide 9 : Justification du choix des modèles (Tableau comparatif)
+\begin{frame}{4. Choix des Modèles : Tableau Comparatif}
+    \centering
+    \scriptsize
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabular}{@{}p{2.3cm}p{3.0cm}p{3.8cm}p{4.0cm}@{}}
+    \toprule
+    \textbf{Composant} & \textbf{Modèle retenu} & \textbf{Alternatives écartées} & \textbf{Justification} \\
+    \midrule
+    Baseline Texte & \texttt{TF-IDF + LR} & Naive Bayes, SVM linéaire & Probabilités calibrées pour la fusion ; poids des termes directement interprétables. \\
+    Branche Texte & \texttt{DistilBERT} & \texttt{BERT-base}, gros LLM & Contexte sémantique avec $-40\%$ de taille et $+60\%$ de vitesse ; évite les LLM hors périmètre. \\
+    Branche URL & \texttt{XGBoost} & Régression Logistique, CNN caractère & Optimal sur 20 features tabulaires ; capte les interactions non linéaires et fournit \texttt{feature\_importances\_}. \\
+    Architecture & Fusion tardive & Modèle unique bout-en-bout & Permet l'étude d'ablation, gère les emails sans URL et explique chaque modalité séparément. \\
+    \bottomrule
+    \end{tabular}
 \end{frame}
 
 % ============================================================================
