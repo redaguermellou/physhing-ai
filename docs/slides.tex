@@ -219,16 +219,17 @@
 % Slide 11 : Résultats & Ablation (Graphiques)
 \begin{frame}{6. Résultats Expérimentaux \& Étude d'Ablation}
     \begin{columns}[T]
-        \begin{column}{0.56\textwidth}
+        \begin{column}{0.54\textwidth}
             \centering
-            \textbf{\small Comparaison des Modèles (Jeu de Test)}
+            \textbf{\scriptsize Comparaison des Modèles (Jeu de Test)}\\[0.15cm]
             \begin{tikzpicture}
                 \begin{axis}[
                     ybar,
                     bar width=6pt,
                     width=\linewidth,
-                    height=5.4cm,
+                    height=4.4cm,
                     ymin=0, ymax=1.15,
+                    enlarge x limits=0.18,
                     ylabel={\scriptsize Score},
                     symbolic x coords={Baseline,DistilBERT,XGBoost,PhishFusion},
                     xtick=data,
@@ -245,29 +246,29 @@
                 \end{axis}
             \end{tikzpicture}
         \end{column}
-        \begin{column}{0.42\textwidth}
+        \begin{column}{0.43\textwidth}
             \centering
-            \textbf{\small Importance Features URL (\texttt{XGBoost})}
+            \textbf{\scriptsize Importance Features URL (\texttt{XGBoost})}\\[0.15cm]
             \begin{tikzpicture}
                 \begin{axis}[
                     xbar,
-                    bar width=9pt,
+                    bar width=8pt,
                     width=\linewidth,
-                    height=3.5cm,
-                    xmin=0, xmax=0.75,
+                    height=3.0cm,
+                    xmin=0, xmax=0.78,
                     symbolic y coords={digit\_ratio,num\_hyphens,action\_kw},
                     ytick=data,
                     yticklabel style={font=\scriptsize},
                     xticklabel style={font=\scriptsize},
                     nodes near coords,
-                    nodes near coords style={font=\tiny},
+                    nodes near coords style={font=\tiny, /pgf/number format/fixed, /pgf/number format/precision=2},
                     xmajorgrids=true,
                     grid style=dashed
                 ]
                     \addplot[fill=primaryblue!75] coordinates {(0.0833,digit\_ratio) (0.3096,num\_hyphens) (0.6071,action\_kw)};
                 \end{axis}
             \end{tikzpicture}
-            \vspace{0.15cm}
+            \vspace{0.1cm}
             \scriptsize
             \begin{itemize}
                 \item \textbf{FPR :} Baseline \texttt{0.125}, DistilBERT \texttt{0.000}, XGBoost/Fusion \texttt{0.250}.
