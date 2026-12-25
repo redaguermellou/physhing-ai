@@ -6,6 +6,8 @@
 \usepackage{booktabs}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usepackage{xcolor}
 \usepackage{hyperref}
 
@@ -214,27 +216,65 @@
 \section{Résultats}
 % ============================================================================
 
-% Slide 10 : Résultats & Ablation
+% Slide 11 : Résultats & Ablation (Graphiques)
 \begin{frame}{6. Résultats Expérimentaux \& Étude d'Ablation}
-    \begin{table}
-    \centering
-    \small
-    \begin{tabular}{lcccc}
-    \toprule
-    \textbf{Modèle (jeu de test séparé)} & \textbf{Macro-F1} & \textbf{Recall Phishing} & \textbf{FPR} & \textbf{PR-AUC} \\
-    \midrule
-    Baseline (\texttt{TF-IDF + LR}) & \textbf{0.9111} & \textbf{1.0000} & 0.1250 & \textbf{0.9861} \\
-    Texte seul (\texttt{DistilBERT} ckpt-9) & 0.4000 & 0.0000 & \textbf{0.0000} & 0.6365 \\
-    URL seule (\texttt{XGBoost}) & 0.8286 & \textbf{1.0000} & 0.2500 & 0.6494 \\
-    \textbf{PhishFusion Multimodal} & 0.8286 & \textbf{1.0000} & 0.2500 & \textbf{0.9861} \\
-    \bottomrule
-    \end{tabular}
-    \end{table}
-    \vspace{0.2cm}
-    \begin{itemize}
-        \item \textbf{Variables URL majeures (\texttt{XGBoost}) :} \texttt{action\_keyword\_count} (0.607), \texttt{num\_hyphens} (0.310), \texttt{digit\_ratio} (0.083).
-        \item La fusion \textbf{égale} la meilleure \textbf{PR-AUC (0.9861)} tout en conservant un \textbf{Recall de 100\%}, mais dégrade le \textbf{FPR} (0.2500 vs 0.1250 pour la baseline).
-    \end{itemize}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+            \centering
+            \textbf{\small Comparaison des Modèles (Jeu de Test)}
+            \begin{tikzpicture}
+                \begin{axis}[
+                    ybar,
+                    bar width=6pt,
+                    width=\linewidth,
+                    height=5.4cm,
+                    ymin=0, ymax=1.15,
+                    ylabel={\scriptsize Score},
+                    symbolic x coords={Baseline,DistilBERT,XGBoost,PhishFusion},
+                    xtick=data,
+                    x tick label style={font=\scriptsize, rotate=15, anchor=east},
+                    yticklabel style={font=\scriptsize},
+                    legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\scriptsize, draw=none},
+                    ymajorgrids=true,
+                    grid style=dashed
+                ]
+                    \addplot[fill=primaryblue!85] coordinates {(Baseline,0.9111) (DistilBERT,0.4000) (XGBoost,0.8286) (PhishFusion,0.8286)};
+                    \addplot[fill=accentgreen!80] coordinates {(Baseline,1.0000) (DistilBERT,0.0000) (XGBoost,1.0000) (PhishFusion,1.0000)};
+                    \addplot[fill=orange!85] coordinates {(Baseline,0.9861) (DistilBERT,0.6365) (XGBoost,0.6494) (PhishFusion,0.9861)};
+                    \legend{Macro-F1, Recall, PR-AUC}
+                \end{axis}
+            \end{tikzpicture}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \centering
+            \textbf{\small Importance Features URL (\texttt{XGBoost})}
+            \begin{tikzpicture}
+                \begin{axis}[
+                    xbar,
+                    bar width=9pt,
+                    width=\linewidth,
+                    height=3.5cm,
+                    xmin=0, xmax=0.75,
+                    symbolic y coords={digit\_ratio,num\_hyphens,action\_kw},
+                    ytick=data,
+                    yticklabel style={font=\scriptsize},
+                    xticklabel style={font=\scriptsize},
+                    nodes near coords,
+                    nodes near coords style={font=\tiny},
+                    xmajorgrids=true,
+                    grid style=dashed
+                ]
+                    \addplot[fill=primaryblue!75] coordinates {(0.0833,digit\_ratio) (0.3096,num\_hyphens) (0.6071,action\_kw)};
+                \end{axis}
+            \end{tikzpicture}
+            \vspace{0.15cm}
+            \scriptsize
+            \begin{itemize}
+                \item \textbf{FPR :} Baseline \texttt{0.125}, DistilBERT \texttt{0.000}, XGBoost/Fusion \texttt{0.250}.
+                \item La fusion atteint la meilleure \textbf{PR-AUC (0.9861)} avec \textbf{100\% de Recall}.
+            \end{itemize}
+        \end{column}
+    \end{columns}
 \end{frame}
 
 % Slide 11 : Analyse des erreurs
